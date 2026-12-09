@@ -393,7 +393,7 @@ html, body { width: 100%; min-width: 0; margin: 0; padding: 0; }
         <h1 class="nk-h1">합판 한 장,<br><span class="nk-hl">더 아끼세요.</span></h1>
         <p class="nk-lead">부품을 고르고 [시작]만 누르세요.<br><span class="nk-brand" translate="no">NestKit</span>이 실제 모양대로 원판에 빈틈없이 배치하고, <span class="nk-brand" translate="no">Fusion</span> CAM 셋업까지 만들어 둡니다.</p>
         <div class="nk-btns">
-          <a class="nk-btn nk-btn-mint" href="https://wkf.ms/4Aimws5" target="_blank" rel="noopener">7일 무료 체험 신청</a>
+          <a class="nk-btn nk-btn-mint" href="https://MONDAY_FORM_URL" target="_blank" rel="noopener">7일 무료 체험 신청</a>
           <a class="nk-btn nk-btn-ghost" href="#nk-price">가격 보기</a>
         </div>
         <ul class="nk-trusts">
@@ -673,11 +673,58 @@ html, body { width: 100%; min-width: 0; margin: 0; padding: 0; }
     <h2 class="nk-h2">우리 원판으로<br>7일 동안 직접 확인해 보세요</h2>
     <p class="nk-sub">담당자가 설치부터 첫 배치까지 함께합니다.</p>
     <div class="nk-btns">
-      <a class="nk-btn nk-btn-dark" href="https://wkf.ms/4Aimws5" target="_blank" rel="noopener">7일 무료 체험 신청</a>
+      <a class="nk-btn nk-btn-dark" href="https://MONDAY_FORM_URL" target="_blank" rel="noopener">7일 무료 체험 신청</a>
     </div>
   </section>
 
 </div>
+
+
+<!-- Sixshop embedding: report content height to the verified parent window. -->
+<script>
+(function () {
+  'use strict';
+  var allowedParent = 'https://nextwood.co.kr';
+  var lastHeight = 0;
+  var frameElement = document.querySelector('#nk-page') || document.body;
+  function getHeight() {
+    var doc = document.documentElement;
+    var body = document.body;
+    var mainBottom = frameElement && frameElement.getBoundingClientRect ?
+      frameElement.getBoundingClientRect().bottom + window.scrollY : 0;
+    return Math.ceil(Math.max(mainBottom, body.scrollHeight, body.offsetHeight,
+      doc.scrollHeight, doc.offsetHeight, doc.clientHeight));
+  }
+  function publish(force) {
+    if (window.parent === window) return;
+    var h = getHeight();
+    if (h <= 0 || (!force && Math.abs(h - lastHeight) < 2)) return;
+    lastHeight = h;
+    window.parent.postMessage({ type: 'nextwood-nestkit-height', height: h }, allowedParent);
+  }
+  function schedule() { window.requestAnimationFrame(function () { publish(false); }); }
+  window.addEventListener('load', function () { publish(true); setTimeout(schedule, 250); setTimeout(schedule, 1200); });
+  document.addEventListener('DOMContentLoaded', schedule);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(schedule);
+    ro.observe(document.documentElement);
+    ro.observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['style','class','open']});
+  }
+  document.querySelectorAll('img,video').forEach(function (el) {
+    el.addEventListener('load',schedule);
+    el.addEventListener('loadedmetadata',schedule);
+  });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('message', function (event) {
+    if (event.origin !== allowedParent) return;
+    if (event.data && event.data.type === 'nextwood-nestkit-measure') publish(true);
+  });
+  schedule();
+})();
+</script>
 
 </body>
 </html>

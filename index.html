@@ -726,5 +726,32 @@ html, body { width: 100%; min-width: 0; margin: 0; padding: 0; }
 })();
 </script>
 
+
+<!-- NEXTWOOD Sixshop iframe anchor navigation: communicate target offset to parent -->
+<script>
+(function () {
+  'use strict';
+  var parentOrigin = 'https://nextwood.co.kr';
+  function navigateToPrice(event) {
+    var target = document.getElementById('nk-price');
+    if (!target) return;
+    if (event) event.preventDefault();
+    if (window.parent === window) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      var top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY));
+      window.parent.postMessage({ type: 'nextwood-nestkit-scroll', target: 'nk-price', offset: top }, parentOrigin);
+    }
+    try { history.replaceState(null, '', '#nk-price'); } catch (e) {}
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href="#nk-price"]');
+    if (link) navigateToPrice(event);
+  });
+  window.addEventListener('load', function () {
+    if (window.location.hash === '#nk-price') setTimeout(function () { navigateToPrice(); }, 300);
+  });
+})();
+</script>
 </body>
 </html>
